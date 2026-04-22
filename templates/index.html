@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MNIST Detector</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+  <main class="app">
+    <section class="left-panel card">
+      <h1>MNIST Recognition Lab</h1>
+      <p>Gambar angka 0-9 pada kanvas, lalu klik predict.</p>
+
+      <canvas id="draw-canvas" width="280" height="280" aria-label="Canvas for digit drawing"></canvas>
+
+      <div class="controls">
+        <button id="predict-btn" class="btn primary">Predict</button>
+        <button id="clear-btn" class="btn">Clear</button>
+      </div>
+
+      <p class="prediction">Prediction: <span id="pred-value">-</span></p>
+      <div id="siuuu-banner" class="siuuu-banner" aria-live="polite">
+        <img
+          id="ronaldo-image"
+          src="{{ url_for('static', filename='ronaldo.jpg') }}"
+          alt="Cristiano Ronaldo celebration"
+        />
+        <p><strong>CR7 MODE:</strong> SIUUUU!</p>
+      </div>
+    </section>
+
+    <section class="right-panel card">
+      <h2>Class Probabilities</h2>
+      <div id="bars" class="bars"></div>
+    </section>
+  </main>
+
+  <div id="siuuu-overlay" class="siuuu-overlay" aria-hidden="true">
+    <div class="siuuu-overlay-card">
+      <img
+        id="ronaldo-overlay-image"
+        src="{{ url_for('static', filename='ronaldo.jpg') }}"
+        alt="Cristiano Ronaldo full celebration"
+      />
+      <p>SIUUUUUU!</p>
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
