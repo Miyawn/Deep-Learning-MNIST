@@ -1,0 +1,227 @@
+
+===== PAGE 1 =====
+ 
+LAPORAN PROGRESS 1 ​
+TUGAS BESAR DEEP LEARNING 
+Judul Proyek: Implementasi Convolutional Neural Network (CNN) untuk Restorasi Citra Wajah 
+pada Dataset CelebA 
+Topik: Deep Learning 
+Identitas Kelompok: 
+●​
+Kelompok: Kelompok 1 
+●​
+Anggota 1: Tengku Rayhan Saputra - 11221044 
+●​
+Anggota 2: Muhammad Shadam Bastian -11221042 
+●​
+Anggota 3: Muhammad Sheva Mantovany - 11221060 
+●​
+Anggota 4: Syahrubi Alam Bahari - 11221068  
+●​
+Anggota 5: Tatak Adi Subagyo - 11221073 
+●​  
+Tautan Repositori GitHub: https://github.com/TatakAdi/DeepLearning_Group1 
+1. PENDAHULUAN & TUJUAN EKSPERIMEN AWAL 
+Pengenalan aksi manusia dalam video merupakan permasalahan penting dalam bidang 
+computer vision yang memanfaatkan informasi spasial dan temporal. Salah satu pendekatan 
+yang efektif adalah two-stream convolutional networks yang diperkenalkan oleh Karen 
+Simonyan dan Andrew Zisserman, yang memisahkan pemrosesan appearance dari frame 
+statis dan motion melalui optical flow . Pendekatan ini terbukti mampu menghasilkan 
+performa yang baik dalam klasifikasi aksi, sehingga menjadi dasar yang kuat untuk 
+pengembangan lebih lanjut.  
+Tujuan dari eksperimen awal (baseline) ini adalah membangun model two-stream 
+CNN standar untuk pengenalan aksi sebagai fondasi sistem. Masalah utama yang ingin 
+diselesaikan adalah keterbatasan model dalam mengenali aksi tanpa mempertimbangkan 
+identitas individu. Oleh karena itu, hasil dari eksperimen awal ini akan digunakan sebagai 
+acuan untuk pengembangan lanjutan menuju model identity-aware action recognition, yang 
+mampu mengintegrasikan informasi identitas sehingga sistem dapat memahami tidak hanya 
+jenis aksi, tetapi juga siapa yang melakukan aksi tersebut.  
+ 
+ 
+ 
+
+===== PAGE 2 =====
+ 
+2. METODOLOGI DATA (DATA PIPELINE) 
+a.​ Deskripsi Dataset 
+-​ Sumber Data: CelebA 
+-​ Jumlah Data Total: 2000 gambar wajah 
+-​ Pembagian Data (Split): 80% Training, dan 20% Validation 
+-​ Jenis Data : Citra RGB wajah 
+-​ Ukuran setelah preprocessing : 128 x 128 piksel 
+-​ Input Model : Low Quality Image 
+-​ Target Model : High Quality Image 
+-​ Jumlah Training Data : 1600 gambar 
+-​ Jumlah Validation : 400 gambar 
+-​ Distribusi Kelas : Tidak menggunakan kelas karena beberapa tugas berupa image 
+restoration, bukan klasifikasi 
+b.​Pra-pemrosesan Data (Preprocessing & Augmentasi) 
+Tahap preprocessing dilakukan menggunakan torchvision.transform. Setiap 
+gambar dibaca menggunakan PIL (Python Imaging Library), dikonversi ke RGB, 
+kemudian diproses melalui CenterCrop, Resize, dan ToTensor. Ukuran gambar diubah 
+menjadi 128 x 128 piksel agar komputasi training base line lebih ringan. Setelah 
+gambar HQ diperoleh, citra LQ dibuat melalui degrade. 
+ 
+ 
+ 
+Tahap 
+Proses 
+Tujuan 
+CenterCrop 
+Crop tengah dengan ukuran 178 piksel 
+Mengambil area wajah yang 
+lebih konsisten 
+Resize 
+Mengubah citra menjadi 128 x 128 piksel 
+Menyeragamkan ukuran 
+input dan mengurangi beban 
+komputasi 
+ToTensor 
+Mengubah gambar PIL menjadi tensor PyTorch 
+Menyiapkan data untuk 
+model deep learning 
+Downscale 
+Resize gambar ke 64 x 64 piksel 
+Membuat efek 
+low-resolution/blur 
+Upscale 
+Resize kembali ke 128 x 128 piksel 
+Membuat citra LQ dengan 
+detail yang berkurang 
+Noise 
+Menambahkan noise ringan sebesar 0,02 * 
+torch.rand_like(img) 
+Mensimulasikan degradasi 
+kualitas gambar 
+Clamp 
+Membatasi nilai pixel pada rentang 0 sampai 1 
+Menjaga nilai pixel tetap 
+valid 
+
+===== PAGE 3 =====
+ 
+Pada Progress 1, augmentasi data seperti random flip, rotation, color jitter , 
+atau random crop belum digunakan. Fokus eksperimen masih pada validasi pipeline 
+dasar dan baseline CNN sederhana. Augmentasi dapat ditambahkan pada Progress 2 
+untuk meningkatkan generalisasi model. 
+ 
+ 
+Gambar 2.1 Visualisasi pasangan data LQ dan HQ dari pipeline CelebA 
+ 
+3. ARSITEKTUR BASELINE MODEL 
+Model baseline yang dibuat pada notebook adalah SimpleRestorationCNN. Arsitektur 
+ini menggunakan beberapa layer convolutional dengan aktivasi ReLU dan layer output 
+Sigmoid. Model menerima input citra RGB berukuran 128 x 128 piksel, kemudian 
+menghasilkan output citra RGB dengan ukuran yang sama. Jumlah parameter model sekitar 
+0,04 juta parameter, sehingga model ini tergolong ringan dan cocok sebagai baseline awal. 
+Bagian Arsitektur 
+Spesifikasi 
+Jenis arsitektur 
+Convolutional Neural Network (CNN) sederhana untuk image restoration 
+Input 
+Tensor citra LQ dengan bentuk batch size x 3 x 128 x 128 
+Conv layer 1 
+Conv2d 3 channel ke 32 channel, kernel 3 x 3, padding 1 
+Activation 1 
+ReLU inplace 
+Conv layer 2 
+Conv2d 32 channel ke 64 channel, kernel 3 x 3, padding 1 
+Activation 2 
+ReLU inplace 
+Conv layer 3 
+Conv2d 64 channel ke 32 channel, kernel 3 x 3, padding 1 
+Activation 3 
+ReLU inplace 
+Output layer 
+Conv2d 32 channel ke 3 channel, kernel 3 x 3, padding 1 
+Output activation 
+Sigmoid untuk menghasilkan nilai pixel pada rentang 0 sampai 1 
+Output shape uji 
+torch.Size([1, 3, 128, 128]) 
+Jumlah parameter 
+Sekitar 0,04 juta parameter 
+
+===== PAGE 4 =====
+ 
+Pemilihan CNN sederhana pada tahap awal bertujuan untuk memperoleh baseline 
+yang mudah dipahami dan mudah dijalankan. Model ini belum memiliki skip connection, 
+residual block, attention mechanism, atau komponen diffusion. Oleh karena itu, performanya 
+masih terbatas, tetapi cukup untuk menguji apakah pipeline data dan proses training berjalan 
+dengan benar. 
+4. HASIL EKSPERIMEN TRAINING 
+a.​ Konfigurasi Hyperparameter (Baseline) 
+-​ Epochs: 2 
+-​ Batch Size: 6 
+-​ Learning Rate: 0.001 
+-​ Optimizer: Adam  
+-​ Loss Function: MSELoss 
+b.​Hasil Evaluasi Awal 
+ 
+-​ Training Loss Epoch 1 : 0.0596 
+-​ Training Loss Epoch 2 : 0.0296 
+-​ Validation Loss Epoch 1 : 0.0337 
+-​ Validation Loss Epoch 1 : 0.0294 
+ 
+5. ANALISIS HASIL & KENDALA TEKNIS 
+c.​ Analisis Singkat 
+​
+Berdasarkan hasil eksperimen awal, model baseline menunjukkan tanda tanda 
+berhasil belajar karena training loss dan validation loss sama sama mengalami 
+penurunan. training lost turun cukup jauh dengan perbedaan yang signifikan dari 
+epoch pertama ke epoch kedua, sedangkan validation loss juga menurun meskipun 
+tidak sebesar training loss. hal ini menunjukkan bahwa model mulai menangkap pola 
+dasar untuk mengubah citra LQ menjadi lebih mengarah ke citra HQ 
+Namun eksperimen hanya dilakukan selama 2 epoch, yang dimana hasilnya 
+belum cukup untuk menyimpulkan performa model secara menyeluruh. Model 
+kemungkinan masih underfitting karena arsitektur yang digunakan sangat sederhana 
+dan belum menggunakan teknik lanjutan seperti residual learning, skip connection, 
+perceptual loss, atau adversarial loss. Selain itu, resolusi gambar yang digunakan 
+masih 128 x 128 piksel, sehingga detail wajar yang dipelajar model masih sangat 
+terbatas.  
+Dari sisi gap training dan validation juga belum terlihat indikasi overfitting 
+yang kuat. Validation loss tetap menurun dari 0,0343 menjadi 0,0326. tetapi jika 
+training dilanjutkan dengan lebih banyak jumlah epoch, perlu dilakukan pemantauan 
+apakah validation loss ikut turun atau justru meningkat. Jika validation loss meningkat 
+
+===== PAGE 5 =====
+ 
+sementara training loss terus turun, maka dapat dikatakan model mulai mengalami 
+overfitting  
+d.​ Kendala yang Dihadapi (Troubleshooting) 
+​
+Salah satu kendala utama yang dihadapi adalah keterbatasan implementasi 
+pada repository resmi OSDFace. Repository yang tersedia hanya berfokus pada tahap 
+inference dan tidak menyediakan pipeline training secara lengkap. Hal ini 
+menyebabkan kesulitan dalam memahami alur pelatihan model secara menyeluruh 
+serta membatasi ruang eksplorasi untuk melakukan peningkatan performa atau 
+modifikasi arsitektur.  
+Dampak dari kendala tersebut adalh proses eksperimen menjadi kurang 
+fleksibel, karena tidak ada acuan langsung untuk melakukan training sesuai dengan 
+metode yang diusulkan pada paper. selain itu, beberapa dependensi dan komponen 
+penting juga tidak didokumentasikan dengan jelas, sehingga implementasi ulang 
+menjadi lebih kompleks dan memerlukan waktu tambahan untuk penyesuaian. 
+Untuk mengatasi masalah ini, kami lakukan pendekatan dengan mempelajari 
+bagian inti dari repository yang tersedia, khususnya pada mekanisme inference, serta 
+mengkombinasikannya dengan referensi dari paper dan sumber lain yang relevan. 
+Selanjutnya, pipeline training dibangun secara mandiri dengan menyesuaikan konsep 
+dan struktur yang mendekati OSDFace, sehingga eksperimen tetap dapat dilakukan 
+meskipun tidak didukung langsung oleh repository resmi. 
+6. RENCANA LANJUTAN (PROGRESS 2) 
+Rencana lanjutan untuk Progress 2 adalah melakukan pengembangan secara bertahap 
+dari model baseline CNN yang telah dibuat pada Progress 1. Fokus utama pada tahap 
+berikutnya adalah meningkatkan kualitas hasil restorasi citra wajah dan mulai mengarahkan 
+model menuju konsep identity-aware face restoration.  
+Beberapa rencana pengembangan yang akan dilakukan oleh kelompok kami adalah 
+sebagai berikut :  
+-​ Melanjutkan proses training dengan jumlah epoch yang lebih banyak untuk 
+melihat perkembangan nilai training loss dan validation loss.  
+-​ Menambahkan evaluasi visual dengan membandingkan citra LQ, hasil restorasi 
+model, dan citra HQ.  
+-​ Mulai menguji pendekatan identity-aware secara sederhana, misalnya dengan 
+membandingkan kemiripan wajah sebelum dan sesudah restorasi menggunakan 
+fitur wajah.  
+Dengan rencana tersebut, Progress 2 akan difokuskan pada peningkatan model secara 
+bertahap tanpa langsung mengubah seluruh arsitektur. Hal ini dilakukan agar proses 
+pengembangan lebih mudah dianalisis dan setiap perubahan yang dilakukan dapat 
+dibandingkan dengan hasil baseline pada Progress 1.  
+ 
